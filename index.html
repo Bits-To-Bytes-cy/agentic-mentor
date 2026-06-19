@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Mentor - AI Transition Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(75, 85, 99, 0.3);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #c084fc, #db2777, #f43f5e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: gradient-shimmer 3s linear infinite;
+        }
+
+        @keyframes gradient-shimmer {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(17, 24, 39, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(75, 85, 99, 0.5);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.8);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-gray-950 text-gray-100 min-h-screen flex flex-col p-4 md:p-6 relative overflow-x-hidden selection:bg-purple-500/30">
+
+    <!-- Ambient Background Lighting -->
+    <div
+        class="fixed top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-700/10 rounded-full mix-blend-screen filter blur-[120px] animate-pulse pointer-events-none">
+    </div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-pink-700/10 rounded-full mix-blend-screen filter blur-[120px] animate-pulse pointer-events-none"
+        style="animation-delay: 2.5s;"></div>
+
+    <header class="text-center mb-6 z-10">
+        <h1 class="text-3xl md:text-5xl font-extrabold mb-1.5 gradient-text tracking-tight pb-1">Agentic Mentor</h1>
+        <h2 class="text-sm md:text-base text-gray-400 font-medium tracking-wide uppercase">AI Engineer Transition &
+            Readiness Engine</h2>
+    </header>
+
+    <main class="flex-grow z-10 grid grid-cols-1 lg:grid-cols-4 gap-6 max-w-[1500px] w-full mx-auto overflow-hidden">
+
+        <!-- Left Sidebar: History -->
+        <aside class="glass-panel rounded-2xl p-5 shadow-2xl flex flex-col h-[78vh] lg:col-span-1 overflow-hidden">
+            <h3
+                class="text-xs font-bold text-gray-400 mb-4 uppercase tracking-widest flex items-center border-b border-gray-800 pb-3">
+                <svg class="w-4 h-4 mr-2 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Evaluation Log
+            </h3>
+
+            <!-- History scroll list -->
+            <div id="history-list" class="flex-grow overflow-y-auto pr-1 space-y-3">
+                <div class="text-xs text-gray-500 text-center mt-10" id="history-loading">Loading scans...</div>
+                <!-- Injected via JS -->
+            </div>
+        </aside>
+
+        <!-- Right Panels: Inputs & Results -->
+        <section class="lg:col-span-3 flex flex-col gap-6 h-[78vh]">
+
+            <!-- Code Submission Box (Top Half) -->
+            <div
+                class="glass-panel rounded-2xl p-5 shadow-2xl flex flex-col h-1/2 relative group transition-all duration-300">
+                <label for="code-input"
+                    class="flex items-center text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider">
+                    <svg class="w-4 h-4 mr-2 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                    </svg>
+                    Python Code Submission
+                </label>
+
+                <textarea id="code-input" spellcheck="false"
+                    class="w-full flex-grow bg-gray-950/70 border border-gray-800 rounded-xl p-4 text-gray-300 code-font text-[13px] leading-relaxed focus:ring-1 focus:ring-purple-500/50 focus:border-purple-500/50 outline-none transition-all resize-none shadow-inner"
+                    placeholder="# Paste your AI agent code, RAG pipeline, or testing script here...&#10;def test_prompt_retries():&#10;    # Write your system under test...&#10;    pass"></textarea>
+
+                <div class="mt-4 flex items-center justify-between">
+                    <div id="error-message"
+                        class="hidden text-rose-400 text-xs font-medium bg-rose-950/30 border border-rose-500/20 rounded-lg px-3 py-1.5 shadow-sm">
+                    </div>
+                    <button id="submit-btn"
+                        class="ml-auto relative group overflow-hidden rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 p-[1px] transition-all duration-300 hover:scale-[1.01] hover:shadow-[0_0_20px_rgba(168,85,247,0.3)] active:scale-[0.99]">
+                        <span
+                            class="flex h-full w-full items-center justify-center rounded-xl bg-gray-950 px-6 py-2.5 font-bold text-white transition-all duration-300 group-hover:bg-opacity-0 text-xs tracking-wider uppercase">
+                            <span id="btn-text">Run Evaluation</span>
+                            <svg id="btn-spinner" class="hidden animate-spin ml-2 h-4 w-4 text-white"
+                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                </path>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Dashboard (Bottom Half) -->
+            <div class="glass-panel rounded-2xl p-6 shadow-2xl flex flex-col h-1/2 overflow-y-auto relative bg-gray-900/90 transition-all duration-300"
+                id="results-dashboard">
+
+                <!-- Awaiting Scan Empty State -->
+                <div id="empty-state"
+                    class="absolute inset-0 flex flex-col items-center justify-center text-center p-8 z-10 bg-gray-950/80 backdrop-blur-sm rounded-2xl transition-opacity duration-300">
+                    <svg class="w-12 h-12 text-gray-700 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                        </path>
+                    </svg>
+                    <h3 class="text-base font-semibold text-gray-400">Analysis Console</h3>
+                    <p class="text-gray-500 text-xs mt-2 max-w-xs">Paste and submit your code snippet to receive an AI
+                        Readiness assessment.</p>
+                </div>
+
+                <!-- Results Output Grid -->
+                <div id="results-content" class="hidden opacity-0 transition-opacity duration-500 flex flex-col h-full">
+                    <h3
+                        class="text-xs font-bold text-gray-400 mb-4 uppercase tracking-widest flex items-center border-b border-gray-800 pb-2">
+                        <svg class="w-5 h-5 mr-2 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                            </path>
+                        </svg>
+                        Readiness Scores
+                    </h3>
+
+                    <div class="grid grid-cols-3 gap-4 mb-5">
+                        <!-- OOP Design Score -->
+                        <div class="bg-gray-950/40 rounded-xl p-4 border border-gray-850">
+                            <div class="text-[9px] text-gray-500 uppercase font-bold tracking-wider mb-1">Traditional
+                                OOP</div>
+                            <div class="flex items-baseline">
+                                <div class="text-2xl font-extrabold text-blue-400" id="score-oop">-</div>
+                                <div class="text-xs text-gray-600 ml-1">/ 10</div>
+                            </div>
+                            <div class="w-full bg-gray-900 rounded-full h-1 mt-2.5">
+                                <div class="bg-blue-500 h-1 rounded-full w-0 transition-all duration-1000" id="bar-oop">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Probabilistic Bias Score -->
+                        <div class="bg-gray-950/40 rounded-xl p-4 border border-gray-850">
+                            <div class="text-[9px] text-gray-500 uppercase font-bold tracking-wider mb-1">Probabilistic
+                                Logic</div>
+                            <div class="flex items-baseline">
+                                <div class="text-2xl font-extrabold text-purple-400" id="score-bias">-</div>
+                                <div class="text-xs text-gray-600 ml-1">/ 10</div>
+                            </div>
+                            <div class="w-full bg-gray-900 rounded-full h-1 mt-2.5">
+                                <div class="bg-purple-500 h-1 rounded-full w-0 transition-all duration-1000"
+                                    id="bar-bias"></div>
+                            </div>
+                        </div>
+
+                        <!-- LLMOps Score -->
+                        <div class="bg-gray-950/40 rounded-xl p-4 border border-gray-850">
+                            <div class="text-[9px] text-gray-500 uppercase font-bold tracking-wider mb-1">LLMOps &
+                                Guardrails</div>
+                            <div class="flex items-baseline">
+                                <div class="text-2xl font-extrabold text-rose-400" id="score-llmops">-</div>
+                                <div class="text-xs text-gray-600 ml-1">/ 10</div>
+                            </div>
+                            <div class="w-full bg-gray-900 rounded-full h-1 mt-2.5">
+                                <div class="bg-rose-500 h-1 rounded-full w-0 transition-all duration-1000"
+                                    id="bar-llmops"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Gap Summary -->
+                    <div class="bg-gray-950/30 p-3.5 rounded-xl border-l-4 border-purple-500/70 mb-5 shadow-inner">
+                        <p id="gap-summary" class="text-gray-350 text-[12.5px] leading-relaxed"></p>
+                    </div>
+
+                    <!-- Actionable Tasks -->
+                    <div class="flex-grow">
+                        <h4 class="text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-3">Actionable
+                            Improvements</h4>
+                        <ul id="feedback-list" class="space-y-2.5"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000';
+
+        // Load Scan History log from the database
+        async function fetchHistory() {
+            const list = document.getElementById('history-list');
+            const loading = document.getElementById('history-loading');
+            try {
+                const res = await fetch(`${API_BASE}/history`);
+                const data = await res.json();
+                loading.classList.add('hidden');
+
+                list.innerHTML = '';
+                if (!data.history || data.history.length === 0) {
+                    list.innerHTML = '<div class="text-xs text-gray-600 text-center mt-8">No evaluation logs found.</div>';
+                    return;
+                }
+
+                data.history.forEach(item => {
+                    const date = new Date(item.timestamp).toLocaleString();
+                    const evalData = item.evaluation.scores || item.evaluation || {};
+                    const trad = Number(evalData.traditional_oop_design) || 0;
+                    const prob = Number(evalData.probabilistic_bias) || 0;
+                    const ops = Number(evalData.llmops_guardrails) || 0;
+                    const avgScore = ((trad + prob + ops) / 3).toFixed(1);
+
+                    const div = document.createElement('div');
+                    div.className = 'bg-gray-900/50 hover:bg-gray-900/90 border border-gray-800/80 p-3 rounded-xl cursor-pointer transition-all duration-200 text-xs shadow-sm group';
+                    div.innerHTML = `
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-gray-500 font-medium text-[10px]">${date}</span>
+                            <span class="text-purple-400 font-bold bg-purple-950/40 border border-purple-500/20 px-1.5 py-0.5 rounded text-[10px]">Avg: ${avgScore}</span>
+                        </div>
+                        <div class="text-gray-400 truncate code-font text-[11px] group-hover:text-purple-300 transition-colors">${item.code_snippet.substring(0, 60)}</div>
+                    `;
+                    div.onclick = () => loadResultIntoView(item);
+                    list.appendChild(div);
+                });
+            } catch (err) {
+                loading.textContent = 'Connection failed.';
+            }
+        }
+
+        // Initialize history list
+        document.addEventListener('DOMContentLoaded', fetchHistory);
+
+        // Populate results fields from active log item click
+        function loadResultIntoView(item) {
+            document.getElementById('code-input').value = item.code_snippet;
+
+            // Format evaluation response payload structure
+            const data = {
+                scores: item.evaluation.scores || item.evaluation,
+                skill_gap_summary: item.evaluation.skill_gap_summary,
+                actionable_feedback: item.evaluation.actionable_feedback
+            };
+            renderResults(data);
+        }
+
+        // Submit Code API logic
+        document.getElementById('submit-btn').addEventListener('click', async () => {
+            const codeInput = document.getElementById('code-input').value;
+            const btnText = document.getElementById('btn-text');
+            const btnSpinner = document.getElementById('btn-spinner');
+            const submitBtn = document.getElementById('submit-btn');
+            const errorMsg = document.getElementById('error-message');
+
+            if (!codeInput.trim()) {
+                errorMsg.textContent = 'Submission block is empty. Paste your script first.';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            // Set Loading state
+            errorMsg.classList.add('hidden');
+            btnText.textContent = 'Evaluating...';
+            btnSpinner.classList.remove('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+
+            // Fade results out during load
+            const content = document.getElementById('results-content');
+            content.classList.add('opacity-0');
+            setTimeout(() => content.classList.add('hidden'), 250);
+
+            try {
+                const response = await fetch(`${API_BASE}/evaluate-code`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: `usr_${Math.random().toString(36).substring(2, 11)}`,
+                        code: codeInput
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || `Server status: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                // Show dashboard data
+                renderResults(data);
+
+                // Refresh log history sidebar
+                fetchHistory();
+
+            } catch (err) {
+                errorMsg.textContent = err.message || 'Evaluation call failed. Check server connection or API key setup.';
+                errorMsg.classList.remove('hidden');
+                document.getElementById('empty-state').classList.remove('hidden');
+            } finally {
+                // Clear loading state
+                btnText.textContent = 'Run Evaluation';
+                btnSpinner.classList.add('hidden');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+            }
+        });
+
+        // DOM Rendering logic
+        function renderResults(data) {
+            const emptyState = document.getElementById('empty-state');
+            const content = document.getElementById('results-content');
+
+            emptyState.classList.add('hidden');
+            content.classList.remove('hidden');
+
+            // Force rendering refresh
+            void content.offsetWidth;
+            content.classList.remove('opacity-0');
+
+            const scores = data.scores || {};
+
+            // Update numeric score cards
+            document.getElementById('score-oop').textContent = scores.traditional_oop_design ?? '-';
+            document.getElementById('score-bias').textContent = scores.probabilistic_bias ?? '-';
+            document.getElementById('score-llmops').textContent = scores.llmops_guardrails ?? '-';
+
+            // Animate dashboard progress bars
+            setTimeout(() => {
+                document.getElementById('bar-oop').style.width = `${(Number(scores.traditional_oop_design) || 0) * 10}%`;
+                document.getElementById('bar-bias').style.width = `${(Number(scores.probabilistic_bias) || 0) * 10}%`;
+                document.getElementById('bar-llmops').style.width = `${(Number(scores.llmops_guardrails) || 0) * 10}%`;
+            }, 50);
+
+            // Highlight core concepts in user feedback
+            const summary = data.skill_gap_summary || '';
+            document.getElementById('gap-summary').innerHTML = summary
+                .replace(/deterministic/gi, '<span class="text-pink-400 font-semibold">deterministic</span>')
+                .replace(/non-deterministic/gi, '<span class="text-purple-400 font-semibold">non-deterministic</span>')
+                .replace(/semantic/gi, '<span class="text-blue-400 font-semibold">semantic</span>')
+                .replace(/probabilistic/gi, '<span class="text-purple-400 font-semibold">probabilistic</span>');
+
+            // Populate actionable list items
+            const feedbackList = document.getElementById('feedback-list');
+            feedbackList.innerHTML = '';
+            (data.actionable_feedback || []).forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start bg-gray-950/20 border border-gray-900 p-2.5 rounded-lg text-xs leading-relaxed';
+                li.innerHTML = `
+                    <span class="flex-shrink-0 flex items-center justify-center w-5 h-5 rounded-full bg-purple-500/10 text-purple-400 text-[10px] font-bold mr-3 shadow-inner">${index + 1}</span>
+                    <span class="text-gray-300">${item}</span>
+                `;
+                feedbackList.appendChild(li);
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,14 @@
+# Caches
+__pycache__/
+*.pyc
+
+# Local Database
+database.json
+
+# Keys and config
+.env
+
+# Environments
+.venv/
+venv/
+env/
